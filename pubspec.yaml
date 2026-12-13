@@ -1,0 +1,23 @@
+name: ai_code_chat
+description: چت هوش مصنوعی برنامه‌نویسی با خروجی zip
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  provider: ^6.1.2
+  http: ^1.2.2
+  path_provider: ^2.1.4
+  path: ^1.9.0
+  file_picker: ^8.1.2
+  archive: ^3.6.1
+  pasteboard: ^0.3.0
+
+flutter:
+  uses-material-design: true
