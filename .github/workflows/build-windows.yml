@@ -11,12 +11,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Ensure unzip is available
+        shell: pwsh
+        run: |
+          $gitUnzip = Join-Path ${env:ProgramFiles} 'Git\usr\bin'
+          $chocolateyUnzip = 'C:\ProgramData\chocolatey\bin'
+
+          if (-not (Test-Path (Join-Path $gitUnzip 'unzip.exe')) -and
+              -not (Test-Path (Join-Path $chocolateyUnzip 'unzip.exe'))) {
+            choco install unzip --yes --no-progress
+          }
+
+          $unzipDirectory = @($gitUnzip, $chocolateyUnzip) |
+            Where-Object { Test-Path (Join-Path $_ 'unzip.exe') } |
+            Select-Object -First 1
+
+          if (-not $unzipDirectory) {
+            throw 'unzip could not be found after setup.'
+          }
+
+          Add-Content -Path $env:GITHUB_PATH -Value $unzipDirectory
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
 
-      # پوشه windows را خودکار می‌سازد (در zip نیست)
+      # پوشه windows را خودکار میسازد (در zip نیست)
       - name: Generate Windows runner
         run: flutter create . --platforms=windows --project-name ai_code_chat
 
