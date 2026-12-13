@@ -1,0 +1,34 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # پوشه windows را خودکار می‌سازد (در zip نیست)
+      - name: Generate Windows runner
+        run: flutter create . --platforms=windows --project-name ai_code_chat
+
+      - run: flutter pub get
+
+      - run: flutter build windows --release
+
+      - name: Zip release folder
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath ai_code_chat_windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-code-chat-windows
+          path: ai_code_chat_windows.zip
